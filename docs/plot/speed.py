@@ -45,11 +45,16 @@ for i, fi in enumerate(fn):
     plt.plot(n, r, ls=":", color="k", lw=3, label="time ratio")
     for ni, ri in zip(n, r, strict=True):
         plt.text(
-            ni, ri * 0.5, f"{ri:.0f}" if i != 3 else f"{ri:.1f}", va="top", ha="center"
+            ni, ri * 0.5, f"{ri:.1f}" if ri < 10 else f"{ri:.0f}", va="top", ha="center"
         )
-    plt.legend(loc="upper left", frameon=False)
     plt.title(fi)
 plt.loglog()
+fig.legend(
+    *ax.flat[0].get_legend_handles_labels(),
+    loc="outside upper center",
+    ncols=3,
+    frameon=False,
+)
 fig.supxlabel("n")
 fig.supylabel("t/sec")
 
