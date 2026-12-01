@@ -62,3 +62,16 @@ html_theme_options = {
     "source_branch": "main",
     "source_directory": "docs/",
 }
+
+
+def _hide_source_buttons_on_index(
+    _app, pagename, _templatename, context, _doctree
+) -> None:
+    # index.rst is generated from README.rst and is not in the repository, so
+    # the "view source" and "edit this page" links would be broken.
+    if pagename == "index":
+        context["theme_top_of_page_buttons"] = []
+
+
+def setup(app):
+    app.connect("html-page-context", _hide_source_buttons_on_index)

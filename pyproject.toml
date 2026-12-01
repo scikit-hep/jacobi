@@ -79,6 +79,8 @@ dependency-groups = ["dev"]
 
 [tool.hatch.envs.hatch-test]
 dependency-groups = ["test"]
+# Let pytest use its configured testpaths, which include the doctests in src.
+default-args = []
 env-vars.PYTHONWARNDEFAULTENCODING = "1"
 
 [tool.hatch.build.targets.sdist]

@@ -9,7 +9,6 @@
 from __future__ import annotations
 
 import argparse
-import shutil
 from pathlib import Path
 
 import nox
@@ -126,10 +125,6 @@ def plots(session: nox.Session) -> None:
 @nox.session(default=False)
 def build(session: nox.Session) -> None:
     """Build an SDist and wheel."""
-    build_path = DIR.joinpath("build")
-    if build_path.exists():
-        shutil.rmtree(build_path)
-
     session.install("build")
     session.run("python", "-m", "build")
 

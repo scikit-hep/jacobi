@@ -64,3 +64,11 @@ Use pytest to run the unit checks:
 ```bash
 uv run pytest
 ```
+
+## Making a release
+
+The version is taken from the git tag. To release, create a GitHub release with
+a new tag such as `v1.0.0` and publish it ("Generate release notes" fills in the
+changelog). Publishing the release triggers CI to upload the package to PyPI and
+deploy the docs to <https://scikit-hep.org/jacobi>. Pushing a tag alone does not
+publish anything.
