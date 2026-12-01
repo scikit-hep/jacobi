@@ -10,7 +10,7 @@ DIR = Path(__file__).parent.resolve()
 # index.rst is generated from index.rst.in and the README, so that the
 # front page of the documentation and the README stay in sync.
 readme = (DIR.parent / "README.rst").read_text(encoding="utf-8")
-readme = readme.replace("https://hdembinski.github.io/jacobi/_images/", "_static/")
+readme = readme.replace("https://scikit-hep.org/jacobi/_images/", "_static/")
 stub = (DIR / "index.rst.in").read_text(encoding="utf-8")
 index = DIR / "index.rst"
 content = stub + "\n" + readme
@@ -58,7 +58,7 @@ intersphinx_mapping = {
 html_theme = "furo"
 html_static_path = ["_static"]
 html_theme_options = {
-    "source_repository": "https://github.com/hdembinski/jacobi",
+    "source_repository": "https://github.com/scikit-hep/jacobi",
     "source_branch": "main",
     "source_directory": "docs/",
 }

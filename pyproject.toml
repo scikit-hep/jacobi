@@ -43,11 +43,11 @@ dynamic = ["version"]
 dependencies = ["numpy>=1.24"]
 
 [project.urls]
-Homepage = "https://github.com/hdembinski/jacobi"
-Documentation = "https://hdembinski.github.io/jacobi/"
-Repository = "https://github.com/hdembinski/jacobi"
-"Bug Tracker" = "https://github.com/hdembinski/jacobi/issues"
-Changelog = "https://github.com/hdembinski/jacobi/releases"
+Homepage = "https://github.com/scikit-hep/jacobi"
+Documentation = "https://scikit-hep.org/jacobi/"
+Repository = "https://github.com/scikit-hep/jacobi"
+"Bug Tracker" = "https://github.com/scikit-hep/jacobi/issues"
+Changelog = "https://github.com/scikit-hep/jacobi/releases"
 
 [dependency-groups]
 test = [

@@ -1,4 +1,4 @@
-.. |jacobi| image:: https://hdembinski.github.io/jacobi/_images/logo.svg
+.. |jacobi| image:: https://scikit-hep.org/jacobi/_images/logo.svg
    :alt: jacobi
 
 |jacobi|
@@ -6,18 +6,18 @@
 
 .. image:: https://img.shields.io/pypi/v/jacobi
    :target: https://pypi.org/project/jacobi
-.. image:: https://github.com/hdembinski/jacobi/actions/workflows/ci.yml/badge.svg
-   :target: https://github.com/hdembinski/jacobi/actions/workflows/ci.yml
+.. image:: https://github.com/scikit-hep/jacobi/actions/workflows/ci.yml/badge.svg
+   :target: https://github.com/scikit-hep/jacobi/actions/workflows/ci.yml
 .. image:: https://img.shields.io/badge/github-docs-success
-   :target: https://hdembinski.github.io/jacobi
+   :target: https://scikit-hep.org/jacobi
 .. image:: https://img.shields.io/badge/github-source-blue
-   :target: https://github.com/HDembinski/jacobi
-.. image:: https://zenodo.org/badge/270612858.svg
-   :target: https://zenodo.org/badge/latestdoi/270612858
+   :target: https://github.com/scikit-hep/jacobi
+.. image:: https://zenodo.org/badge/DOI/10.5281/zenodo.7415783.svg
+   :target: https://doi.org/10.5281/zenodo.7415783
 
 Fast numerical derivatives for analytic functions with arbitrary round-off error and error propagation.
 
-`Click here for full documentation <https://hdembinski.github.io/jacobi>`_.
+`Click here for full documentation <https://scikit-hep.org/jacobi>`_.
 
 Features
 --------
@@ -72,7 +72,7 @@ Examples
   )
   plt.legend()
 
-.. image:: https://hdembinski.github.io/jacobi/_images/example.svg
+.. image:: https://scikit-hep.org/jacobi/_images/example.svg
 
 .. code-block:: python
 
@@ -106,11 +106,11 @@ Jacobi makes better use of vectorized computation than numdifftools and converge
 
 Smaller run-time is better (and ratio > 1).
 
-.. image:: https://hdembinski.github.io/jacobi/_images/speed.svg
+.. image:: https://scikit-hep.org/jacobi/_images/speed.svg
 
 Precision
 ^^^^^^^^^
 
 The machine precision is indicated by the dashed line. Jacobi is comparable in accuracy to numdifftools. The error estimate has the right order of magnitude but slightly underestimates the true deviation. This does not matter for most applications.
 
-.. image:: https://hdembinski.github.io/jacobi/_images/precision.svg
+.. image:: https://scikit-hep.org/jacobi/_images/precision.svg
