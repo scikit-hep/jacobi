@@ -102,7 +102,7 @@ Comparison to numdifftools
 Speed
 ^^^^^
 
-For typical functions, Jacobi is up to 2-3x faster than numdifftools (measured with Python 3.15, numpy 2.5 and numdifftools 0.11.2). It converges rapidly if the derivative is trivial, which gives a speedup of up to 25x.
+For typical functions, Jacobi is up to 2-7x faster than numdifftools (measured with Python 3.15, numpy 2.5 and numdifftools 0.11.2). It converges rapidly if the derivative is trivial, which gives a speedup of up to 25x.
 
 Smaller run-time is better (and ratio > 1).
 
