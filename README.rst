@@ -25,7 +25,7 @@ Features
 - Robustly compute the generalised Jacobi matrix for an arbitrary real analytic mapping ℝⁿ → ℝⁱ¹ × ... × ℝⁱⁿ
 - Derivative is either computed to specified accuracy (to save computing time) or until maximum precision of function is reached
 - Algorithm based on John D'Errico's `DERIVEST <https://de.mathworks.com/matlabcentral/fileexchange/13490-adaptive-robust-numerical-differentiation>`_: works even with functions that have large round-off error
-- Faster than `numdifftools <https://pypi.org/project/numdifftools>`_ at equivalent precision, up to 25x when the derivative is trivial
+- Faster than `numdifftools <https://pypi.org/project/numdifftools>`_ at equivalent precision, up to 60x when the derivative is trivial
 - Returns error estimates for derivatives
 - Supports arbitrary auxiliary function arguments
 - Perform statistical error propagation based on numerically computed jacobian
@@ -102,7 +102,7 @@ Comparison to numdifftools
 Speed
 ^^^^^
 
-For typical functions, Jacobi is up to 2-7x faster than numdifftools (measured with Python 3.15, numpy 2.5 and numdifftools 0.11.2). It converges rapidly if the derivative is trivial, which gives a speedup of up to 25x.
+For typical functions, Jacobi is up to 2-8x faster than numdifftools (measured with Python 3.15, numpy 2.5 and numdifftools 0.11.2). It converges rapidly if the derivative is trivial, which gives a speedup of up to 60x.
 
 Smaller run-time is better (and ratio > 1).
 
