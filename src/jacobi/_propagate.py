@@ -117,16 +117,16 @@ def propagate(
             msg = "number of extra positional arguments must be even"
             raise ValueError(msg)
 
-        args_a = [np.asarray(arg) for arg in (x, cov, *args)]
+        args_a = [_as_array(arg) for arg in (x, cov, *args)]
         x_parts = args_a[::2]
         cov_parts = args_a[1::2]
-        y_a = np.asarray(fn(*x_parts))
+        y_a = _as_array(fn(*x_parts))
         return _propagate_independent(fn, y_a, x_parts, cov_parts, **kwargs)
 
-    x_a = np.asarray(x)
-    cov_a = np.asarray(cov)
+    x_a = _as_array(x)
+    cov_a = _as_array(cov)
     try:
-        y_a = np.asarray(fn(x_a))
+        y_a = _as_array(fn(x_a))
     except ValueError as e:
         msg = "function return value cannot be converted into numpy array"
         raise ValueError(msg) from e
@@ -272,6 +272,15 @@ def _try_reduce_jacobian(jac: NDArray[Any]) -> NDArray[Any]:
     if np.all((ndv == 0) | np.isnan(ndv)):
         return np.diag(jac)
     return jac
+
+
+def _as_array(x: Any) -> NDArray[Any]:
+    if isinstance(x, np.ma.MaskedArray):
+        mask = np.ma.getmask(x)
+        if mask is np.ma.nomask:
+            return np.asarray(x.data)
+        return np.where(mask, np.nan, np.asarray(x.data, dtype=float))
+    return np.asarray(x)
 
 
 def _nodiag_view(a: NDArray[Any]) -> NDArray[Any]:

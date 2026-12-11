@@ -38,7 +38,8 @@ def jacobi(
         computed with respect to `x`, the auxiliary arguments are ignored.
     x : Number or array of numbers
         The derivative is computed with respect to `x`. If `x` is an array, the Jacobi
-        matrix is computed with respect to each element of `x`.
+        matrix is computed with respect to each element of `x`. Masked elements in
+        NumPy masked arrays (including ``numpy.ma.masked``) are treated as NaN.
     *args : tuple
         Additional arguments passed to the function.
     diagonal : boolean, optional
@@ -93,13 +94,15 @@ def jacobi(
         msg = "method must be -1, 0, 1"
         raise ValueError(msg)
 
-    xa = np.asarray(x, dtype=float)
+    xa = _as_float_array(x)
     ma: NDArray[Any] | None = None
     if mask is not None:
-        ma = np.asarray(mask)
+        ma = np.asarray(mask.data if isinstance(mask, np.ma.MaskedArray) else mask)
         if ma.dtype != bool:
             msg = "mask must be a boolean array"
             raise ValueError(msg)
+        if isinstance(mask, np.ma.MaskedArray):
+            ma = np.where(np.ma.getmask(mask), False, ma)
         if ma.shape != xa.shape:
             msg = "mask shape must match x shape"
             raise ValueError(msg)
@@ -115,7 +118,7 @@ def jacobi(
         j, je = jacobi(
             lambda dx, x, *args: fn(x + dx, *args),
             0,
-            x,
+            xa,
             *args,
             method=method,
             rtol=rtol,
@@ -155,7 +158,7 @@ def jacobi(
             # need different step sizes for forward derivatives to avoid overlap
             h = _steps(xk, (0.25, 0.125), maxiter)
 
-        res = np.asarray(r, dtype=float)
+        res = _as_float_array(r)
         res_err = np.full_like(res, np.inf)
         todo = np.ones_like(res, dtype=bool)
         fd = [np.reshape(res.copy(), -1)]
@@ -171,7 +174,7 @@ def jacobi(
             diagnostic["call"][:, k] = 2 if md == 0 else 3
 
         for i in range(1, len(h)):
-            fdi = np.asarray(_derive(md, f0, fn, xa, kx, h[i], args))
+            fdi = _as_float_array(_derive(md, f0, fn, xa, kx, h[i], args))
             fd.append(np.reshape(fdi, -1) if i == 1 else fdi[todo])
             if diagnostic is not None:
                 diagnostic["call"][todo.reshape(-1), k] += 2
@@ -286,6 +289,7 @@ def _first(
         f1 = fn(x1, *args)
         fn, f1 = _wrap_function_if_needed(fn, f1)
         f2 = fn(x2, *args)
+        fn, f2 = _wrap_function_if_needed(fn, f2)
         if method is None:
             if np.any(np.isnan(f1)):  # forward method
                 method = 1
@@ -305,12 +309,24 @@ def _first(
         x1 = x.copy()
         x1[i] += h
         f1 = fn(x1, *args)
+        fn, f1 = _wrap_function_if_needed(fn, f1)
     elif method == 1:
         f1 = f2
     x2 = x.copy()
     x2[i] += 2 * h
     f2 = fn(x2, *args)
+    fn, f2 = _wrap_function_if_needed(fn, f2)
     return fn, method, f0, (-3 * f0 + 4 * f1 - f2) * norm
+
+
+def _as_float_array(x: Any) -> NDArray[Any]:
+    if isinstance(x, np.ma.MaskedArray):
+        arr = np.asarray(x.data, dtype=float)
+        mask = np.ma.getmask(x)
+        if mask is np.ma.nomask:
+            return arr
+        return np.where(mask, np.nan, arr)
+    return np.asarray(x, dtype=float)
 
 
 def _wrap_function_if_needed(
@@ -318,16 +334,16 @@ def _wrap_function_if_needed(
 ) -> tuple[Callable[..., Any], Any]:
     if not isinstance(fval, float):
         try:
-            fval_a = np.asarray(fval, dtype=float)
+            fval_a = _as_float_array(fval)
         except ValueError as e:
             msg = (
                 "function return value cannot be converted into "
                 "1D numpy array of floats"
             )
             raise ValueError(msg) from e
-        if isinstance(fval, np.ndarray):
+        if isinstance(fval, np.ndarray) and not isinstance(fval, np.ma.MaskedArray):
             # fn already returns arrays and needs no wrapper; wrapping it again
             # for every element of x exceeds the recursion limit for large x
             return fn, fval_a
-        return lambda *args: np.asarray(fn(*args)), fval_a
+        return lambda *args: _as_float_array(fn(*args)), fval_a
     return fn, fval

@@ -346,3 +346,127 @@ def test_vector_output_accuracy(a):
     x = np.array([0.0, 1.41453733, 2.82907465, 4.24361198, 5.6581493, 7.07268663])
     y, _ = jacobi(lambda p: -np.expm1(-x / p), a)
     assert_allclose(y, -np.exp(-x / a) * x / a**2, rtol=1e-9, atol=1e-15)
+
+
+@pytest.mark.parametrize("diagonal", [False, True])
+@pytest.mark.parametrize("method", [None, -1, 0, 1])
+def test_masked_constant_input(diagonal, method):
+    yd, yde = jacobi(np.exp, np.ma.masked, diagonal=diagonal, method=method)
+    assert_equal(yd, np.nan)
+    assert_equal(yde, np.inf)
+
+
+@pytest.mark.parametrize("diagonal", [False, True])
+def test_masked_array_input(diagonal):
+    x_ma = np.ma.array([1.0, -999.0, 3.0], mask=[False, True, False])
+    x_nan = np.array([1.0, np.nan, 3.0])
+
+    yd, yde = jacobi(np.log, x_ma, diagonal=diagonal)
+    yd_ref, yde_ref = jacobi(np.log, x_nan, diagonal=diagonal)
+    assert_allclose(yd, yd_ref)
+    assert_allclose(yde, yde_ref, atol=1e-15)
+
+    # integer masked array must be promoted to float before filling with NaN
+    x_int = np.ma.array([1, -999, 3], mask=[False, True, False])
+    yd_int, yde_int = jacobi(np.exp, x_int, diagonal=diagonal)
+    yd_exp_ref, yde_exp_ref = jacobi(np.exp, x_nan, diagonal=diagonal)
+    assert_allclose(yd_int, yd_exp_ref)
+    assert_allclose(yde_int, yde_exp_ref, atol=1e-15)
+
+    # unmasked MaskedArray (nomask)
+    x_nomask = np.ma.array([1.0, 2.0, 3.0])
+    yd_nm, yde_nm = jacobi(np.exp, x_nomask, diagonal=diagonal)
+    yd_nm_ref, yde_nm_ref = jacobi(np.exp, [1.0, 2.0, 3.0], diagonal=diagonal)
+    assert_allclose(yd_nm, yd_nm_ref)
+    assert_allclose(yde_nm, yde_nm_ref, atol=1e-15)
+
+    # all-masked array
+    x_all = np.ma.array([1.0, 2.0], mask=True)
+    yd_all, yde_all = jacobi(np.exp, x_all, diagonal=diagonal)
+    assert np.all(np.isnan(yd_all))
+    assert np.all(np.isinf(yde_all))
+
+    # empty masked array
+    x_empty = np.ma.array([], mask=[])
+    yd_empty, yde_empty = jacobi(np.exp, x_empty, diagonal=diagonal)
+    assert yd_empty.shape == ((0,) if diagonal else (0, 0))
+    assert yde_empty.shape == yd_empty.shape
+
+
+def test_masked_array_2d_input():
+    x_ma = np.ma.array(
+        [[1.0, -999.0], [3.0, 4.0]], mask=[[False, True], [False, False]]
+    )
+    x_nan = np.array([[1.0, np.nan], [3.0, 4.0]])
+    yd, yde = jacobi(lambda x: x**2, x_ma)
+    yd_ref, yde_ref = jacobi(lambda x: x**2, x_nan)
+    assert_allclose(yd, yd_ref)
+    assert_allclose(yde, yde_ref, atol=1e-15)
+
+
+@pytest.mark.parametrize("diagonal", [False, True])
+@pytest.mark.parametrize("method", [None, -1, 0, 1])
+def test_masked_constant_return_value(diagonal, method):
+    yd, yde = jacobi(lambda x: np.ma.masked, 1.0, diagonal=diagonal, method=method)
+    assert_equal(yd, np.nan)
+    assert_equal(yde, np.inf)
+
+
+@pytest.mark.parametrize("diagonal", [False, True])
+def test_masked_array_return_value(diagonal):
+    def fn_ma(x):
+        return np.ma.masked_where(x > 1.5, x**2)
+
+    def fn_nan(x):
+        return np.where(x > 1.5, np.nan, x**2)
+
+    x = np.array([1.0, 2.0, 3.0])
+    yd, yde = jacobi(fn_ma, x, diagonal=diagonal)
+    yd_ref, yde_ref = jacobi(fn_nan, x, diagonal=diagonal)
+    assert_allclose(yd, yd_ref)
+    assert_allclose(yde, yde_ref, atol=1e-15)
+
+    def fn_point_ma(x):
+        return np.ma.masked_where(x == 2.0, x**2)
+
+    def fn_point_nan(x):
+        return np.where(x == 2.0, np.nan, x**2)
+
+    yd2, yde2 = jacobi(fn_point_ma, x, diagonal=diagonal)
+    yd2_ref, yde2_ref = jacobi(fn_point_nan, x, diagonal=diagonal)
+    assert_allclose(yd2, yd2_ref)
+    assert_allclose(yde2, yde2_ref, atol=1e-15)
+
+
+def test_masked_return_value_auto_method():
+    d = {}
+    fp, fpe = jacobi(lambda x: x if x >= 0 else np.ma.masked, 0.0, diagnostic=d)
+    assert_equal(d["method"], [1])
+    assert_allclose(fp, 1.0)
+    assert_allclose(fpe, 0.0, atol=1e-10)
+
+    fp, fpe = jacobi(lambda x: x if x <= 0 else np.ma.masked, 0.0, diagnostic=d)
+    assert_equal(d["method"], [-1])
+    assert_allclose(fp, 1.0)
+    assert_allclose(fpe, 0.0, atol=1e-10)
+
+
+@pytest.mark.parametrize("diagonal", [False, True])
+def test_masked_array_mask_argument(diagonal):
+    x = np.ma.array([-1.0, 2.0, 3.0], mask=[False, True, False])
+    yd, yde = jacobi(np.exp, x, diagonal=diagonal, mask=x > 0)
+    yd_ref, yde_ref = jacobi(
+        np.exp, [-1.0, np.nan, 3.0], diagonal=diagonal, mask=[False, False, True]
+    )
+    assert_allclose(yd, yd_ref)
+    assert_allclose(yde, yde_ref, atol=1e-15)
+
+    with pytest.raises(ValueError, match="boolean"):
+        jacobi(
+            np.exp,
+            [1.0, 2.0],
+            diagonal=diagonal,
+            mask=np.ma.array([0, 1], mask=[False, True]),
+        )
+    with pytest.raises(ValueError, match="boolean"):
+        jacobi(np.exp, 1.0, diagonal=diagonal, mask=np.ma.masked)

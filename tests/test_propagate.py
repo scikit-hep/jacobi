@@ -397,3 +397,91 @@ def test_nan_in_non_diagonal_jacobian_is_kept():
     assert_allclose(y, [3, 3])
     assert np.isfinite(ycov[0, 0])
     assert np.isnan(ycov[1, 1])
+
+
+@pytest.mark.parametrize("diagonal", [False, True])
+def test_masked_constant(diagonal):
+    y, ycov = propagate(np.exp, np.ma.masked, 1.0, diagonal=diagonal)
+    assert_equal(y, np.nan)
+    assert_equal(ycov, np.nan)
+
+    y2, ycov2 = propagate(np.exp, 1.0, np.ma.masked, diagonal=diagonal)
+    assert_allclose(y2, np.exp(1.0))
+    assert_equal(ycov2, np.nan)
+
+    y3, ycov3 = propagate(lambda x: np.ma.masked, 1.0, 1.0, diagonal=diagonal)
+    assert_equal(y3, np.nan)
+    assert_equal(ycov3, np.nan)
+
+
+@pytest.mark.parametrize("diagonal", [False, True])
+def test_masked_array_single_argument(diagonal):
+    def fn(x):
+        return x**2 + 1
+
+    x_ma = np.ma.array([1.0, -999.0, 2.0], mask=[False, True, False])
+    xcov_2d = np.ma.array(
+        [[3.0, -999.0, 1.0], [-999.0, -999.0, -999.0], [1.0, -999.0, 5.0]],
+        mask=[[False, True, False], [True, True, True], [False, True, False]],
+    )
+
+    y, ycov = propagate(fn, x_ma, xcov_2d, diagonal=diagonal)
+    assert_allclose(y, [2.0, np.nan, 5.0])
+    assert_allclose(
+        ycov, [[12.0, np.nan, 8.0], [np.nan, np.nan, np.nan], [8.0, np.nan, 80.0]]
+    )
+
+    xcov_1d = np.ma.array([3.0, -999.0, 5.0], mask=[False, True, False])
+    y1, ycov1 = propagate(fn, x_ma, xcov_1d, diagonal=diagonal)
+    assert_allclose(y1, [2.0, np.nan, 5.0])
+    assert_allclose(ycov1, [12.0, np.nan, 80.0])
+
+    # unmasked MaskedArray (nomask)
+    y_nm, ycov_nm = propagate(
+        fn, np.ma.array([1.0, 2.0]), np.ma.array([3.0, 5.0]), diagonal=diagonal
+    )
+    assert_allclose(y_nm, [2.0, 5.0])
+    assert_allclose(ycov_nm, [12.0, 80.0])
+
+    # unmasked x with masked cov
+    y_cov_ma, ycov_cov_ma = propagate(
+        fn,
+        [1.0, 2.0],
+        np.ma.array([3.0, -999.0], mask=[False, True]),
+        diagonal=diagonal,
+    )
+    assert_allclose(y_cov_ma, [2.0, 5.0])
+    assert_allclose(ycov_cov_ma, [12.0, np.nan])
+
+    # function returning a MaskedArray
+    y_out_ma, ycov_out_ma = propagate(
+        lambda x: np.ma.masked_where(x < 0, x**2),
+        [-1.0, 2.0],
+        [0.1, 0.2],
+        diagonal=diagonal,
+    )
+    assert_allclose(y_out_ma, [np.nan, 4.0])
+    assert_allclose(ycov_out_ma, [np.nan, 3.2])
+
+
+@pytest.mark.parametrize("diagonal", [False, True])
+def test_masked_array_multiple_arguments(diagonal):
+    def f(a, b):
+        return a * b
+
+    a_ma = np.ma.array([1.0, -999.0, 3.0], mask=[False, True, False])
+    a_var_ma = np.ma.array([0.1, -999.0, 0.3], mask=[False, True, False])
+    b_ma = np.ma.array([2.0, 4.0, -999.0], mask=[False, False, True])
+    b_var_ma = np.ma.array([0.2, 0.4, -999.0], mask=[False, False, True])
+
+    c, c_var = propagate(f, a_ma, a_var_ma, b_ma, b_var_ma, diagonal=diagonal)
+    c_ref, c_var_ref = propagate(
+        f,
+        [1.0, np.nan, 3.0],
+        [0.1, np.nan, 0.3],
+        [2.0, 4.0, np.nan],
+        [0.2, 0.4, np.nan],
+        diagonal=diagonal,
+    )
+    assert_allclose(c, c_ref)
+    assert_allclose(c_var, c_var_ref)
