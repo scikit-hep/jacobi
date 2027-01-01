@@ -35,9 +35,9 @@ jobs:
         with:
           python-version: "3.x"
 
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
 
-      - uses: j178/prek-action@v3.1.1
+      - uses: j178/prek-action@v3.1.3
 
       - name: Run Pylint
         run: uvx nox -s pylint -- --output-format=github
@@ -65,7 +65,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: true
 
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Install package
         run: uv sync --group test
@@ -86,7 +86,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Test with the lowest supported dependency versions
         run: uvx nox -s minimums
